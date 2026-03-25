@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>SpongeBob's Krabby Catcher!</title>
+<link href="https://fonts.googleapis.com/css2?family=Titan+One&family=Fredoka+One&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;touch-action:none;}
+  body{width:100vw;height:100vh;overflow:hidden;background:#000;font-family:'Fredoka One',cursive;}
+
+  .screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;}
+  .screen.active{display:flex;}
+
+  /* ══ SCREEN 1 TITLE ══ */
+  #s1{background:linear-gradient(180deg,#87CEEB 0%,#4aa8d8 40%,#006994 70%,#003d5c 100%);overflow:hidden;}
+  .wave{position:absolute;bottom:0;width:200%;height:110px;background:rgba(255,255,255,0.07);border-radius:50% 50% 0 0;animation:waveMove 4s linear infinite;}
+  .wave2{animation-delay:-2s;background:rgba(255,255,255,0.04);height:80px;}
+  @keyframes waveMove{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  .bub{position:absolute;border-radius:50%;border:2px solid rgba(255,255,255,0.3);background:rgba(255,255,255,0.07);animation:bubRise linear infinite;}
+  @keyframes bubRise{0%{transform:translateY(0);opacity:.8}100%{transform:translateY(-110vh);opacity:0}}
+
+  /* CSS SpongeBob */
+  .sbwrap{position:relative;width:120px;height:160px;margin-bottom:8px;animation:sbBounce 1.1s ease-in-out infinite alternate;filter:drop-shadow(0 10px 22px rgba(0,0,0,0.45));}
+  @keyframes sbBounce{from{transform:translateY(0) rotate(-5deg)}to{transform:translateY(-14px) rotate(5deg)}}
+  .sb-body{position:absolute;width:98px;height:98px;background:#F5E642;border-radius:16px 16px 6px 6px;left:11px;top:18px;border:3px solid #8B7D00;}
+  .sb-spot{position:absolute;border-radius:50%;background:rgba(160,185,15,0.42);}
+  .sb-eye{position:absolute;width:26px;height:28px;background:#fff;border-radius:50%;border:2.5px solid #333;top:10px;}
+  .sb-eye.l{left:14px;} .sb-eye.r{right:14px;}
+  .sb-pupil{position:absolute;width:13px;height:13px;background:#4fc3f7;border-radius:50%;top:7px;left:6px;}
+  .sb-pupil::after{content:'';position:absolute;width:5px;height:5px;background:#1565c0;border-radius:50%;top:4px;left:4px;}
+  .sb-nose{position:absolute;width:9px;height:13px;background:#F5C842;border-radius:50%;top:28px;left:46px;border:1.5px solid #8B7D00;}
+  .sb-mouth{position:absolute;width:56px;height:18px;border-radius:0 0 28px 28px;border:2.5px solid #333;border-top:none;background:rgba(210,80,60,0.25);bottom:18px;left:21px;}
+  .sb-tooth{position:absolute;width:10px;height:12px;background:#fff;border:1.5px solid #ccc;bottom:0;border-radius:0 0 3px 3px;}
+  .sb-tooth.t1{left:8px;} .sb-tooth.t2{left:20px;}
+  .sb-pants{position:absolute;width:98px;height:40px;background:#8B6914;bottom:0;left:11px;border-radius:0 0 6px 6px;border:3px solid #5a4008;border-top:none;}
+  .sb-belt{position:absolute;width:98px;height:9px;background:#3a2a00;top:0;left:11px;}
+  .sb-buckle{position:absolute;width:16px;height:9px;background:#FFD700;top:0;left:51px;border-radius:2px;}
+  .sb-collar{position:absolute;width:28px;height:16px;background:#fff;top:56px;left:46px;border-radius:4px;border:1.5px solid #ccc;}
+  .sb-tie{position:absolute;width:9px;height:20px;background:#e53935;top:58px;left:56px;border-radius:0 0 4px 4px;}
+  .sb-arm{position:absolute;width:13px;height:50px;background:#F5E642;border-radius:6px;border:2px solid #8B7D00;top:28px;}
+  .sb-arm.l{left:-8px;transform:rotate(28deg);} .sb-arm.r{right:-8px;transform:rotate(-28deg);}
+  .sb-leg{position:absolute;width:13px;height:38px;background:#F5E642;border-radius:6px;border:2px solid #8B7D00;bottom:-32px;}
+  .sb-leg.l{left:26px;transform:rotate(-8deg);} .sb-leg.r{right:26px;transform:rotate(8deg);}
+  .sb-shoe{position:absolute;width:24px;height:14px;background:#111;border-radius:7px 7px 5px 5px;border:2px solid #333;}
+  .sb-shoe.l{bottom:-48px;left:16px;} .sb-shoe.r{bottom:-48px;right:16px;}
+  /* eyelashes */
+  .lash{position:absolute;width:2px;height:7px;background:#333;border-radius:1px;top:1px;transform-origin:bottom;}
+  .lash1{left:5px;transform:rotate(-20deg);} .lash2{left:11px;transform:rotate(-5deg);} .lash3{left:17px;transform:rotate(10deg);}
+
+  /* title text */
+  .title-main{font-family:'Titan One',cursive;font-size:clamp(24px,7vw,50px);color:#FFD700;text-shadow:3px 3px 0 #8B6914,-1px -1px 0 #8B6914,0 0 30px rgba(255,215,0,.6);text-align:center;line-height:1.1;animation:glow 2s ease-in-out infinite alternate;}
+  @keyframes glow{from{text-shadow:3px 3px 0 #8B6914,0 0 20px rgba(255,215,0,.5)}to{text-shadow:3px 3px 0 #8B6914,0 0 50px rgba(255,215,0,1),0 0 80px rgba(255,165,0,.6)}}
+  .title-sub{font-size:13px;color:#87CEEB;letter-spacing:3px;text-transform:uppercase;margin:4px 0 14px;}
+  .food-row{font-size:30px;letter-spacing:8px;margin:8px 0;animation:flt 1.4s ease-in-out infinite alternate;}
+  @keyframes flt{from{transform:translateY(0)}to{transform:translateY(-8px)}}
+  .how{background:rgba(0,0,0,.3);border:1.5px solid rgba(255,215,0,.4);border-radius:12px;padding:9px 18px;text-align:center;color:#fff;font-size:13px;margin:6px 0 14px;line-height:1.7;}
+  .how .y{color:#FFD700;font-weight:700;} .how .r{color:#ff6b6b;font-weight:700;}
+  .btn-s{padding:13px 40px;font-family:'Titan One',cursive;font-size:22px;color:#1a1a1a;background:linear-gradient(135deg,#FFD700,#FF8C00);border:none;border-radius:50px;cursor:pointer;box-shadow:0 6px 0 #8B6914,0 8px 20px rgba(0,0,0,.4);transition:transform .1s,box-shadow .1s;}
+  .btn-s:hover{transform:translateY(-3px);box-shadow:0 9px 0 #8B6914;}
+  .btn-s:active{transform:translateY(3px);box-shadow:0 3px 0 #8B6914;}
+
+  /* ══ SCREEN 2 GAME ══ */
+  #s2{background:#000;padding:0;}
+  #hud{position:absolute;top:0;left:0;right:0;background:rgba(0,0,30,.85);border-bottom:3px solid rgba(255,215,0,.5);padding:6px 14px;display:flex;align-items:center;justify-content:space-between;z-index:10;backdrop-filter:blur(4px);}
+  .hud-s{font-family:'Titan One',cursive;font-size:18px;color:#FFD700;text-shadow:1px 1px 0 #8B6914;}
+  .hud-l{font-size:20px;letter-spacing:3px;}
+  .hud-lv{font-family:'Titan One',cursive;font-size:15px;color:#87CEEB;}
+  #gameCanvas{display:block;position:absolute;top:72px;left:0;}
+
+  /* game over */
+  #gos{display:none;position:absolute;inset:0;z-index:20;background:rgba(0,0,40,.88);backdrop-filter:blur(6px);flex-direction:column;align-items:center;justify-content:center;}
+  #gos.show{display:flex;}
+  .go-em{font-size:64px;margin-bottom:8px;animation:spin .5s ease-out;}
+  @keyframes spin{from{transform:scale(0) rotate(-180deg)}to{transform:scale(1) rotate(0)}}
+  .go-t{font-family:'Titan One',cursive;font-size:clamp(36px,8vw,64px);color:#FFD700;text-shadow:3px 3px 0 #8B6914;}
+  .go-sc{font-size:20px;color:#fff;margin:8px 0;}
+  .go-be{font-size:16px;color:#87CEEB;margin-bottom:20px;}
+  .btn-ag{padding:12px 36px;font-family:'Titan One',cursive;font-size:20px;color:#1a1a1a;background:linear-gradient(135deg,#FFD700,#FF8C00);border:none;border-radius:50px;cursor:pointer;box-shadow:0 5px 0 #8B6914;transition:transform .1s;margin:5px;}
+  .btn-ag:active{transform:translateY(2px);}
+  .btn-mn{padding:10px 28px;font-family:'Fredoka One',cursive;font-size:16px;color:#fff;background:rgba(255,255,255,.15);border:2px solid rgba(255,255,255,.3);border-radius:50px;cursor:pointer;margin:4px;}
+
+  /* pop */
+  .pop{position:absolute;font-family:'Titan One',cursive;font-size:22px;pointer-events:none;z-index:30;animation:popUp .85s ease forwards;}
+  @keyframes popUp{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-58px) scale(1.35)}}
+
+  /* level flash */
+  #lvf{position:absolute;inset:0;z-index:15;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;transition:opacity .3s;}
+  #lvf.show{opacity:1;}
+  #lvf span{font-family:'Titan One',cursive;font-size:clamp(28px,7vw,52px);color:#FFD700;text-shadow:3px 3px 0 #8B6914,0 0 30px rgba(255,215,0,.9);}
+</style>
+</head>
+<body>
+
+<!-- ═══ SCREEN 1: TITLE ═══ -->
+<div id="s1" class="screen active">
+  <div class="wave"></div>
+  <div class="wave wave2"></div>
+
+  <!-- CSS SpongeBob -->
+  <div class="sbwrap">
+    <div class="sb-arm l"></div>
+    <div class="sb-arm r"></div>
+    <div class="sb-body">
+      <div class="sb-spot" style="width:18px;height:16px;top:7px;left:10px"></div>
+      <div class="sb-spot" style="width:13px;height:11px;top:28px;left:64px"></div>
+      <div class="sb-spot" style="width:15px;height:13px;top:52px;left:15px"></div>
+      <div class="sb-spot" style="width:10px;height:9px;top:68px;left:52px"></div>
+      <div class="sb-eye l">
+        <div class="lash lash1"></div><div class="lash lash2"></div><div class="lash lash3"></div>
+        <div class="sb-pupil"></div>
+      </div>
+      <div class="sb-eye r">
+        <div class="lash lash1"></div><div class="lash lash2"></div><div class="lash lash3"></div>
+        <div class="sb-pupil"></div>
+      </div>
+      <div class="sb-nose"></div>
+      <div class="sb-collar"></div>
+      <div class="sb-tie"></div>
+      <div class="sb-mouth">
+        <div class="sb-tooth t1"></div>
+        <div class="sb-tooth t2"></div>
+      </div>
+    </div>
+    <div class="sb-pants"><div class="sb-belt"><div class="sb-buckle"></div></div></div>
+    <div class="sb-leg l"></div>
+    <div class="sb-leg r"></div>
+    <div class="sb-shoe l"></div>
+    <div class="sb-shoe r"></div>
+  </div>
+
+  <div class="title-main">SpongeBob's<br>Krabby Catcher!</div>
+  <div class="title-sub">⭐ Bikini Bottom Adventure ⭐</div>
+  <div class="food-row">🍔 🍦 🍕 🍩 💣</div>
+  <div class="how">
+    Catch <span class="y">🍔 🍦 🍕 🍩</span> — need <span class="y">15</span> per level!<br>
+    Miss <span class="r">3 foods</span> or catch <span class="r">3 bombs</span> = Game Over!<br>
+    <small>Drag / Mouse to move SpongeBob</small>
+  </div>
+  <button class="btn-s" onclick="startGame()">🎮 START GAME!</button>
+</div>
+
+<!-- ═══ SCREEN 2: GAME ═══ -->
+<div id="s2" class="screen">
+  <div id="hud">
+    <div class="hud-s">⭐ <span id="sv">0</span></div>
+    <div class="hud-l" id="lv">❤️❤️❤️</div>
+    <div class="hud-lv">LVL <span id="llv">1</span></div>
+  </div>
+  <!-- progress bar row -->
+  <div id="progbar" style="position:absolute;top:44px;left:0;right:0;background:rgba(0,0,20,.7);padding:4px 14px;display:flex;align-items:center;justify-content:space-between;z-index:9;border-bottom:2px solid rgba(255,215,0,.25);">
+    <div style="font-size:12px;color:#aef;font-family:'Fredoka One',cursive;">🍔 <span id="caughtV">0</span>/15</div>
+    <div style="flex:1;margin:0 10px;background:rgba(255,255,255,.15);border-radius:10px;height:10px;overflow:hidden;">
+      <div id="progFill" style="height:100%;width:0%;background:linear-gradient(90deg,#FFD700,#FF8C00);border-radius:10px;transition:width .2s;"></div>
+    </div>
+    <div style="font-size:12px;color:#faa;font-family:'Fredoka One',cursive;">💨 <span id="missV">0</span>/3 &nbsp; 💣 <span id="bombV">0</span>/3</div>
+  </div>
+  <canvas id="gameCanvas"></canvas>
+  <div id="lvf"><span id="lvt">LEVEL 2!</span></div>
+  <div id="gos">
+    <div class="go-em" id="goem">😢</div>
+    <div class="go-t">GAME OVER!</div>
+    <div class="go-sc">Score: ⭐ <span id="fs">0</span></div>
+    <div class="go-be">🏆 Best: <span id="bs">0</span></div>
+    <button class="btn-ag" onclick="resetGame()">🔄 Try Again!</button>
+    <button class="btn-mn" onclick="goMenu()">🏠 Menu</button>
+  </div>
+</div>
+
+<script>
+let canvas,ctx,W,H;
+let score=0,lives=3,level=1,best=0;
+// NEW: per-level tracking
+let caughtThisLevel=0;   // food caught this level (need 15 to advance)
+let missedThisLevel=0;   // food missed this level (3 = game over)
+let bombsHit=0;          // total bombs caught (3 = game over)
+const FOOD_TO_ADVANCE=15;
+const MAX_MISS=3;
+const MAX_BOMBS=3;
+let running=false,frameId,lastT=0;
+let player,items=[],shake=0;
+let mx=null,kL=false,kR=false;
+const HH=72; // HUD height (top bar + progress bar)
+const FOODS=['🍔','🍦','🍕','🍩'];
+let spawnT=null;
+
+// ── Web Audio Sound Engine ──
+let AC=null;
+function getAC(){if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();return AC;}
+
+function playTone(freq,type,dur,vol=0.3,delay=0){
+  try{
+    const ac=getAC();
+    const o=ac.createOscillator();
+    const g=ac.createGain();
+    o.connect(g);g.connect(ac.destination);
+    o.type=type;o.frequency.setValueAtTime(freq,ac.currentTime+delay);
+    g.gain.setValueAtTime(vol,ac.currentTime+delay);
+    g.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+delay+dur);
+    o.start(ac.currentTime+delay);
+    o.stop(ac.currentTime+delay+dur);
+  }catch(e){}
+}
+
+function playNoise(dur,vol=0.2){
+  try{
+    const ac=getAC();
+    const buf=ac.createBuffer(1,ac.sampleRate*dur,ac.sampleRate);
+    const d=buf.getChannelData(0);
+    for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+    const src=ac.createBufferSource();
+    const g=ac.createGain();
+    src.buffer=buf;src.connect(g);g.connect(ac.destination);
+    g.gain.setValueAtTime(vol,ac.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+dur);
+    src.start();
+  }catch(e){}
+}
+
+// 🍔 Catch food — happy bubbly chime (ding ding ding ascending)
+function sndCatch(){
+  playTone(523,'sine',0.08,0.25);
+  playTone(659,'sine',0.08,0.25,0.07);
+  playTone(784,'sine',0.12,0.3,0.14);
+}
+
+// 💣 Bomb hit — low boom + noise
+function sndBomb(){
+  playNoise(0.35,0.4);
+  playTone(80,'sawtooth',0.4,0.35);
+  playTone(55,'square',0.3,0.2,0.1);
+}
+
+// 💨 Missed food — low sad bloop
+function sndMiss(){
+  playTone(330,'sine',0.1,0.18);
+  playTone(262,'sine',0.15,0.2,0.08);
+}
+
+// ⬆ Level up — fanfare
+function sndLevelUp(){
+  [523,659,784,1047].forEach((f,i)=>playTone(f,'sine',0.15,0.28,i*0.1));
+}
+
+// 🎮 Game Over — sad descending
+function sndGameOver(){
+  [523,440,349,262].forEach((f,i)=>playTone(f,'sine',0.22,0.3,i*0.18));
+}
+
+// 🎵 Title / button click — short pop
+function sndClick(){
+  playTone(880,'sine',0.06,0.2);
+  playTone(1100,'sine',0.06,0.15,0.06);
+}
+
+// 🌊 Background music loop — bubbly Bikini Bottom vibe
+let bgNodes=[];
+let bgRunning=false;
+function startBgMusic(){
+  if(bgRunning)return;
+  bgRunning=true;
+  const melody=[523,587,659,698,784,698,659,587,523,494,440,494];
+  let step=0;
+  function playNote(){
+    if(!bgRunning)return;
+    try{
+      const ac=getAC();
+      const o=ac.createOscillator();
+      const g=ac.createGain();
+      o.connect(g);g.connect(ac.destination);
+      o.type='sine';
+      o.frequency.value=melody[step%melody.length];
+      g.gain.setValueAtTime(0.06,ac.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+0.38);
+      o.start();o.stop(ac.currentTime+0.4);
+      // bass note
+      const ob=ac.createOscillator();
+      const gb=ac.createGain();
+      ob.connect(gb);gb.connect(ac.destination);
+      ob.type='sine';ob.frequency.value=melody[step%melody.length]/2;
+      gb.gain.setValueAtTime(0.04,ac.currentTime);
+      gb.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+0.35);
+      ob.start();ob.stop(ac.currentTime+0.36);
+    }catch(e){}
+    step++;
+    if(bgRunning) setTimeout(playNote,420);
+  }
+  playNote();
+}
+function stopBgMusic(){bgRunning=false;}
+
+// ── roundRect helper ──
+function rr(x,y,w,h,r=6){
+  const rd=typeof r==='number'?[r,r,r,r]:r;
+  ctx.beginPath();
+  ctx.moveTo(x+rd[0],y);
+  ctx.lineTo(x+w-rd[1],y);ctx.arcTo(x+w,y,x+w,y+rd[1],rd[1]);
+  ctx.lineTo(x+w,y+h-rd[2]);ctx.arcTo(x+w,y+h,x+w-rd[2],y+h,rd[2]);
+  ctx.lineTo(x+rd[3],y+h);ctx.arcTo(x,y+h,x,y+h-rd[3],rd[3]);
+  ctx.lineTo(x,y+rd[0]);ctx.arcTo(x,y,x+rd[0],y,rd[0]);
+  ctx.closePath();
+}
+
+// ── Draw SpongeBob on canvas ──
+function drawSB(x,y,w,h){
+  const cx=x+w/2; ctx.save();
+  // body
+  ctx.fillStyle='#F5E642';ctx.strokeStyle='#8B7D00';ctx.lineWidth=2;
+  rr(cx-w*.44,y+h*.1,w*.88,h*.62,10);ctx.fill();ctx.stroke();
+  // spots
+  ctx.fillStyle='rgba(155,185,10,.38)';
+  [[cx-13,y+h*.22,8,6],[cx+15,y+h*.4,5,4],[cx-17,y+h*.55,6,5]].forEach(([ex,ey,rx,ry])=>{ctx.beginPath();ctx.ellipse(ex,ey,rx,ry,0,0,Math.PI*2);ctx.fill();});
+  // pants
+  ctx.fillStyle='#8B6914';ctx.strokeStyle='#5a4008';ctx.lineWidth=2;
+  rr(cx-w*.44,y+h*.7,w*.88,h*.3,[0,0,8,8]);ctx.fill();ctx.stroke();
+  // belt
+  ctx.fillStyle='#3a2a00';ctx.fillRect(cx-w*.44,y+h*.7,w*.88,8);
+  ctx.fillStyle='#FFD700';ctx.fillRect(cx-8,y+h*.7,16,8);
+  // shirt collar
+  ctx.fillStyle='#fff';ctx.strokeStyle='#ccc';ctx.lineWidth=1;
+  rr(cx-11,y+h*.44,22,13,3);ctx.fill();ctx.stroke();
+  // tie
+  ctx.fillStyle='#e53935';
+  ctx.beginPath();ctx.moveTo(cx-4,y+h*.45);ctx.lineTo(cx+4,y+h*.45);ctx.lineTo(cx+5,y+h*.66);ctx.lineTo(cx,y+h*.7);ctx.lineTo(cx-5,y+h*.66);ctx.closePath();ctx.fill();
+  // eyes
+  [cx-12,cx+11].forEach((ex,i)=>{
+    const ey=y+h*.2;
+    ctx.fillStyle='#fff';ctx.strokeStyle='#333';ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.ellipse(ex,ey,10,11,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+    // lashes
+    ctx.strokeStyle='#333';ctx.lineWidth=1.3;
+    for(let l=-1;l<=1;l++){ctx.beginPath();ctx.moveTo(ex+l*4,ey-9);ctx.lineTo(ex+l*5,ey-14);ctx.stroke();}
+    ctx.fillStyle='#4fc3f7';ctx.beginPath();ctx.ellipse(ex+1,ey+1,6,6,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#1a237e';ctx.beginPath();ctx.ellipse(ex+2,ey+2,3,3,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(ex+3,ey,1.5,1.5,0,0,Math.PI*2);ctx.fill();
+  });
+  // nose
+  ctx.fillStyle='#F5C842';ctx.strokeStyle='#8B7D00';ctx.lineWidth=1.2;
+  ctx.beginPath();ctx.ellipse(cx+1,y+h*.34,4,5,.2,0,Math.PI*2);ctx.fill();ctx.stroke();
+  // smile
+  ctx.strokeStyle='#333';ctx.lineWidth=2;ctx.fillStyle='rgba(215,75,55,.22)';
+  ctx.beginPath();ctx.arc(cx,y+h*.52,15,.1,Math.PI-.1);ctx.fill();ctx.stroke();
+  // teeth
+  ctx.fillStyle='#fff';ctx.strokeStyle='#bbb';ctx.lineWidth=1;
+  [-5,3].forEach(tx=>{ctx.fillRect(cx+tx,y+h*.52,7,8);ctx.strokeRect(cx+tx,y+h*.52,7,8);});
+  // arms
+  ctx.fillStyle='#F5E642';ctx.strokeStyle='#8B7D00';ctx.lineWidth=2;
+  ctx.save();ctx.translate(cx-w*.44,y+h*.33);ctx.rotate(.5);rr(-5,-18,10,32,5);ctx.fill();ctx.stroke();ctx.restore();
+  ctx.save();ctx.translate(cx+w*.44,y+h*.33);ctx.rotate(-.5);rr(-5,-18,10,32,5);ctx.fill();ctx.stroke();ctx.restore();
+  // legs & shoes
+  [[cx-11,-.1],[cx+11,.1]].forEach(([lx,ang])=>{
+    ctx.save();ctx.translate(lx,y+h*.98);ctx.rotate(ang);
+    ctx.fillStyle='#F5E642';ctx.strokeStyle='#8B7D00';ctx.lineWidth=1.5;
+    rr(-5,0,11,22,5);ctx.fill();ctx.stroke();
+    // sock
+    ctx.fillStyle='#fff';ctx.fillRect(-5,15,11,10);
+    ctx.fillStyle='#e53935';ctx.fillRect(-5,15,11,3);ctx.fillRect(-5,20,11,2);
+    // shoe
+    ctx.fillStyle='#111';ctx.strokeStyle='#333';
+    rr(-7,25,18,10,[5,5,4,4]);ctx.fill();ctx.stroke();
+    ctx.restore();
+  });
+  ctx.restore();
+}
+
+// ── Init ──
+function initCanvas(){
+  canvas=document.getElementById('gameCanvas');
+  ctx=canvas.getContext('2d');
+  resize();
+  window.addEventListener('resize',resize);
+  canvas.addEventListener('mousemove',e=>{const r=canvas.getBoundingClientRect();mx=e.clientX-r.left;});
+  canvas.addEventListener('touchmove',e=>{e.preventDefault();const r=canvas.getBoundingClientRect();mx=e.touches[0].clientX-r.left;},{passive:false});
+  canvas.addEventListener('touchstart',e=>{const r=canvas.getBoundingClientRect();mx=e.touches[0].clientX-r.left;},{passive:false});
+  document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')kL=true;if(e.key==='ArrowRight')kR=true;});
+  document.addEventListener('keyup',e=>{if(e.key==='ArrowLeft')kL=false;if(e.key==='ArrowRight')kR=false;});
+}
+function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight-HH;}
+
+// ── Start ──
+function startGame(){
+  sndClick();
+  document.getElementById('s1').classList.remove('active');
+  document.getElementById('s2').classList.add('active');
+  if(!canvas)initCanvas();
+  resetGame();
+}
+function resetGame(){
+  score=0;lives=3;level=1;
+  caughtThisLevel=0;missedThisLevel=0;bombsHit=0;
+  items=[];mx=null;kL=false;kR=false;
+  player={x:W/2-32,y:H-105,w:64,h:95};
+  document.getElementById('gos').classList.remove('show');
+  updateHUD();
+  clearInterval(spawnT);cancelAnimationFrame(frameId);
+  stopBgMusic();
+  running=true;
+  startBgMusic();
+  spawnItem();
+  spawnT=setInterval(spawnItem, spawnInterval());
+  lastT=performance.now();
+  frameId=requestAnimationFrame(loop);
+}
+function goMenu(){
+  sndClick();
+  stopBgMusic();
+  running=false;clearInterval(spawnT);cancelAnimationFrame(frameId);
+  document.getElementById('s2').classList.remove('active');
+  document.getElementById('s1').classList.add('active');
+}
+
+// ── Spawn interval — level 1 slow, gradually faster, capped ──
+function spawnInterval(){
+  // level 1 = 1800ms, level 2 = 1600ms ... slowly gets faster, min 700ms
+  return Math.max(700, 1800 - (level-1)*100);
+}
+
+// ── Spawn ──
+function spawnItem(){
+  if(!running)return;
+  // bomb chance: level 1 = 10%, +3% per level, max 35%
+  const bc=Math.min(0.10+(level-1)*.03,.35);
+  const isBomb=Math.random()<bc;
+  // fall speed: level 1 very slow, tiny increase per level
+  const vy = 1.8 + (level-1)*0.25 + Math.random()*0.8;
+  items.push({
+    emoji:isBomb?'💣':FOODS[Math.floor(Math.random()*4)],
+    isBomb,
+    x:Math.random()*(W-70)+35,
+    y:-44,
+    vy,
+    rot:(Math.random()-.5)*.3,
+    rv:(Math.random()-.5)*.04,
+    size:44
+  });
+}
+
+// ── Loop ──
+function loop(ts){
+  const dt=Math.min(ts-lastT,50);lastT=ts;
+  update(dt);draw();
+  if(running)frameId=requestAnimationFrame(loop);
+}
+
+function update(dt){
+  if(mx!==null){player.x+=(mx-player.w/2-player.x)*.18;}
+  else{if(kL)player.x-=7;if(kR)player.x+=7;}
+  player.x=Math.max(0,Math.min(W-player.w,player.x));
+
+  for(let i=items.length-1;i>=0;i--){
+    const it=items[i];
+    it.y+=it.vy*(dt/16);it.rot+=it.rv;
+
+    // ── CAUGHT ──
+    if(it.x>player.x-it.size/2 && it.x<player.x+player.w+it.size/2 &&
+       it.y+it.size/2>player.y+10 && it.y-it.size/2<player.y+player.h-10){
+      items.splice(i,1);
+
+      if(it.isBomb){
+        // BOMB HIT
+        bombsHit++;
+        shake=16;
+        sndBomb();
+        showPop('💣 BOOM! ('+bombsHit+'/'+MAX_BOMBS+')',it.x,it.y+HH,'#ff3333');
+        updateHUD();
+        if(bombsHit>=MAX_BOMBS){ gameOver('💣 Natamaan ng 3 Bomba!'); return; }
+      } else {
+        // FOOD CAUGHT
+        caughtThisLevel++;
+        score += 10 * level;
+        sndCatch();
+        showPop('+'+( 10*level ),it.x,it.y+HH,'#FFD700');
+        updateHUD();
+        // check level advance
+        if(caughtThisLevel>=FOOD_TO_ADVANCE) advanceLevel();
+      }
+      continue;
+    }
+
+    // ── MISSED (food fell off bottom) ──
+    if(it.y > H+60){
+      items.splice(i,1);
+      if(!it.isBomb){
+        missedThisLevel++;
+        sndMiss();
+        showPop('💨 Missed! ('+missedThisLevel+'/'+MAX_MISS+')', W/2, H/2, '#ff9944');
+        updateHUD();
+        if(missedThisLevel>=MAX_MISS){ gameOver('💨 Napalampas ng 3 Pagkain!'); return; }
+      }
+    }
+  }
+}
+
+// ── Advance Level ──
+function advanceLevel(){
+  level++;
+  caughtThisLevel=0;
+  missedThisLevel=0;
+  // DON'T reset bombsHit — carries over!
+  items=[];
+  sndLevelUp();
+  const f=document.getElementById('lvf');
+  document.getElementById('lvt').textContent=`⬆ LEVEL ${level}!`;
+  f.classList.add('show');
+  setTimeout(()=>f.classList.remove('show'),1400);
+  // restart spawn timer with new (slightly faster) interval
+  clearInterval(spawnT);
+  spawnT=setInterval(spawnItem, spawnInterval());
+  updateHUD();
+}
+
+// ── Draw ──
+function draw(){
+  ctx.save();
+  if(shake>0){ctx.translate((Math.random()-.5)*10,(Math.random()-.5)*10);shake--;}
+  // bg
+  const bg=ctx.createLinearGradient(0,0,0,H);
+  bg.addColorStop(0,'#87CEEB');bg.addColorStop(.5,'#006994');bg.addColorStop(1,'#003d5c');
+  ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+  // floor
+  ctx.fillStyle='#c8a84b';ctx.fillRect(0,H-16,W,16);
+  ctx.fillStyle='#d4b86a';ctx.fillRect(0,H-16,W,4);
+  // items
+  items.forEach(it=>{
+    ctx.save();ctx.translate(it.x,it.y);ctx.rotate(it.rot);
+    if(it.isBomb){ctx.shadowColor='#ff0000';ctx.shadowBlur=16;}
+    ctx.font=`${it.size}px serif`;ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(it.emoji,0,0);ctx.shadowBlur=0;ctx.restore();
+  });
+  // SpongeBob glow
+  ctx.shadowColor='rgba(255,215,0,.4)';ctx.shadowBlur=14;
+  drawSB(player.x,player.y,player.w,player.h);
+  ctx.shadowBlur=0;
+  ctx.restore();
+}
+
+// ── HUD ──
+function updateHUD(){
+  document.getElementById('sv').textContent=score;
+  document.getElementById('llv').textContent=level;
+  // lives (unused as lives but keep for display — using missed/bomb system)
+  // Show bomb hits as hearts lost
+  const totalFails = missedThisLevel + bombsHit; // for visual only
+  const h=['❤️','❤️','❤️'];
+  // show bomb hits as black hearts
+  const bh = Math.min(bombsHit, 3);
+  for(let i=3-bh;i<3;i++) h[i]='🖤';
+  document.getElementById('lv').textContent=h.join('');
+  // progress bar
+  const pct = Math.min(caughtThisLevel/FOOD_TO_ADVANCE*100,100);
+  document.getElementById('progFill').style.width=pct+'%';
+  document.getElementById('caughtV').textContent=caughtThisLevel;
+  document.getElementById('missV').textContent=missedThisLevel;
+  document.getElementById('bombV').textContent=bombsHit;
+}
+
+// ── Game Over ──
+function gameOver(reason=''){
+  running=false;clearInterval(spawnT);cancelAnimationFrame(frameId);
+  stopBgMusic();
+  sndGameOver();
+  if(score>best)best=score;
+  document.getElementById('fs').textContent=score;
+  document.getElementById('bs').textContent=best;
+  document.getElementById('goem').textContent= bombsHit>=MAX_BOMBS ? '💣' : (missedThisLevel>=MAX_MISS ? '😱' : '😢');
+  // show reason
+  let reasonEl=document.getElementById('goreason');
+  if(!reasonEl){
+    reasonEl=document.createElement('div');
+    reasonEl.id='goreason';
+    reasonEl.style.cssText='font-size:15px;color:#ffcc88;margin:4px 0 10px;font-family:Fredoka One,cursive;';
+    document.querySelector('.go-t').after(reasonEl);
+  }
+  reasonEl.textContent=reason;
+  document.getElementById('gos').classList.add('show');
+}
+
+// ── Pop ──
+function showPop(txt,x,y,col){
+  const el=document.createElement('div');
+  el.className='pop';el.textContent=txt;
+  el.style.cssText=`left:${x}px;top:${y}px;color:${col};text-shadow:1px 1px 0 rgba(0,0,0,.5);`;
+  document.getElementById('s2').appendChild(el);
+  setTimeout(()=>el.remove(),850);
+}
+
+// bubbles on title
+(()=>{
+  const s=document.getElementById('s1');
+  for(let i=0;i<14;i++){
+    const b=document.createElement('div');b.className='bub';
+    const sz=Math.random()*36+10;
+    b.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*100}%;bottom:${Math.random()*20}%;animation-duration:${Math.random()*10+7}s;animation-delay:${Math.random()*8}s;opacity:${Math.random()*.5+.1}`;
+    s.appendChild(b);
+  }
+})();
+</script>
+</body>
+</html>
